@@ -7,3 +7,4 @@ target/
 backend/.env
 frontend/node_modules/
 frontend/dist/
+backend/target/

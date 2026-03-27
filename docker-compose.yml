@@ -1,0 +1,53 @@
+services:
+
+  # ── PostgreSQL (pgvector) ─────────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: fit-jasoseo-postgres
+    environment:
+      POSTGRES_DB: fit_jasoseo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fit_jasoseo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Spring Boot 백엔드 ────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+    container_name: fit-jasoseo-backend
+    env_file:
+      - ./backend/.env
+    environment:
+      # Docker 네트워크 내부 DB 주소로 덮어씀
+      DB_URL: jdbc:postgresql://postgres:5432/fit_jasoseo
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      APP_DATA_DIR: /app/data
+    volumes:
+      - backend-data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ── React + Nginx 프론트엔드 ──────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+    container_name: fit-jasoseo-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  backend-data:
