@@ -1,0 +1,63 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: fit-jasoseo
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/fit_jasoseo}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  sql:
+    init:
+      mode: always
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:gpt-4.1-mini}
+          temperature: 0.4
+      embedding:
+        options:
+          model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        schema-validation: false
+        dimensions: 1536
+        index-type: hnsw
+        distance-type: cosine_distance
+        schema-name: public
+        table-name: vector_store
+        max-document-batch-size: 500
+    mcp:
+      server:
+        enabled: true
+        stdio: false
+        name: fit-jasoseo-mcp
+        version: 0.0.1
+        type: SYNC
+        instructions: "자소서 초안 생성, 첨삭, 대화 조회, 문서 목록 조회를 제공하는 MCP 서버"
+
+app:
+  data:
+    directory: ${APP_DATA_DIR:data}
+    auto-ingest-on-startup: ${APP_AUTO_INGEST_ON_STARTUP:true}
+  rag:
+    top-k: 6
+    similarity-threshold: 0.45
+    chunk-size: 900
+    chunk-overlap: 150
+  prompts:
+    system-role: "사용자의 실제 경험만 바탕으로 자소서를 작성하는 RAG 에이전트"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
