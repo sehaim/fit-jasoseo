@@ -22,10 +22,10 @@ services:
     build:
       context: ./backend
     container_name: fit-jasoseo-backend
-    env_file:
-      - ./backend/.env
     environment:
-      # Docker 네트워크 내부 DB 주소로 덮어씀
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_CHAT_MODEL: gpt-4.1-mini
+      OPENAI_EMBEDDING_MODEL: text-embedding-3-small
       DB_URL: jdbc:postgresql://postgres:5432/fit_jasoseo
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
